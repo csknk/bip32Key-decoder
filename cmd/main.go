@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"flag"
 	"fmt"
 	"log"
 	"os"
@@ -17,8 +18,40 @@ type xKeyData struct {
 	BlockHeight      uint64 `json:"block_height"`
 }
 
+var filePath string
+
+func init() {
+	flag.StringVar(&filePath, "file", "", "Specify a file path")
+}
+
 func main() {
-	file, err := os.Open("../input.json")
+	flag.Parse()
+	var xPub string
+	if filePath == "" {
+		if len(os.Args) > 1 {
+			xPub = os.Args[1]
+		} else {
+			fmt.Println("Error: File path is required")
+			os.Exit(1)
+		}
+	} else {
+		xpubData := getDataFromJSONFile()
+		xPub = xpubData.Xpub
+	}
+
+	res, err := decode.DecodeExtendedKey(xPub)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	err = print(res)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func getDataFromJSONFile() *xKeyData {
+	file, err := os.Open(filePath)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -33,16 +66,7 @@ func main() {
 	if err = decoder.Decode(xpubData); err != nil {
 		log.Fatal(err)
 	}
-
-	res, err := decode.DecodeExtendedKey(xpubData.Xpub)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	err = print(res)
-	if err != nil {
-		log.Fatal(err)
-	}
+	return xpubData
 }
 
 func print(in *decode.ExtendedKey) error {

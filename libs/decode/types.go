@@ -4,6 +4,7 @@ package decode
 import (
 	"encoding/hex"
 	"encoding/json"
+	"strconv"
 )
 
 type ExtendedKey struct {
@@ -17,18 +18,21 @@ type ExtendedKey struct {
 
 func (e ExtendedKey) MarshalJSON() ([]byte, error) {
 	type Alias ExtendedKey
+	childNumberHex := strconv.FormatUint(uint64(e.ChildNumber), 16)
 	amended := struct {
 		Alias
 		ChainCode         string `json:"chain_code"`
 		PublicKey         string `json:"public_key"`
 		ParentFingerprint string `json:"parent_fingerprint"`
 		Version           string `json:"version"`
+		ChildNumberHex    string `json:"child_number_hex"`
 	}{
 		Alias:             Alias(e),
 		ChainCode:         hex.EncodeToString(e.ChainCode[:]),
 		PublicKey:         hex.EncodeToString(e.PublicKey[:]),
 		ParentFingerprint: hex.EncodeToString(e.ParentFingerprint[:]),
 		Version:           versionMap[e.Version],
+		ChildNumberHex:    childNumberHex,
 	}
 	return json.Marshal(amended)
 }

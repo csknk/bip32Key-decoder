@@ -10,14 +10,15 @@ import (
 	"github.com/btcsuite/btcd/btcutil/base58"
 )
 
-// DecodeExtendedKey decodes
-// version (4 bytes)
-// depth (1 byte)
-// parent fingerprint (4 bytes)
-// child index (4 bytes)
-// chain code (32 bytes)
-// public key (33 bytes)
-// checksum (4 bytes)
+// DecodeExtendedKey decodes a BIP32 extended public key. The xpub bytes are represented as a Base58 string.
+// Byte encoding, in order:
+// - version (4 bytes)
+// - depth (1 byte)
+// - parent fingerprint (4 bytes)
+// - child index (4 bytes)
+// - chain code (32 bytes)
+// - public key (33 bytes)
+// - checksum (4 bytes)
 func DecodeExtendedKey(xpub string) (*ExtendedKey, error) {
 	payload, _, err := DecodeBase58Check(xpub)
 	if err != nil {
@@ -69,6 +70,7 @@ func DecodeExtendedKey(xpub string) (*ExtendedKey, error) {
 }
 
 func DecodeBase58Check(s string) ([]byte, []byte, error) {
+	fmt.Printf("%s\n", s)
 	decoded := base58.Decode(s)
 	if len(decoded) == 0 {
 		return nil, nil, fmt.Errorf("invalid base58 string, len of decoded bytes is zero")
